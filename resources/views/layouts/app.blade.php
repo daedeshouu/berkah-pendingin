@@ -4,99 +4,80 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Laravel') }}</title>
 
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet">
 
-    <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
 
 <body>
     <div id="app">
-        <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
-            <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    {{ config('app.name', 'Laravel') }}
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+        <header class="shop-header">
+            <div class="container d-flex flex-wrap align-items-center gap-3">
+                <a class="shop-brand" href="{{ url('/') }}">{{ config('app.name', 'Laravel') }}<span>.</span></a>
 
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <!-- Left Side Of Navbar -->
-                    <ul class="navbar-nav me-auto">
-
-                    </ul>
-
-                    <!-- Right Side Of Navbar -->
-                    <ul class="navbar-nav ms-auto">
-                        <!-- Authentication Links -->
-                        @guest
-                            <li class="nav-item dropdown">
-                                <a id="menuDropdown" class="nav-link fs-4 px-3 py-0" href="#" role="button"
-                                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu">&#8942;</a>
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="menuDropdown">
-                                    @if (Route::has('login'))
-                                        <a class="dropdown-item" href="{{ route('login') }}">Login</a>
-                                    @endif
-                                    @if (Route::has('register'))
-                                        <a class="dropdown-item" href="{{ route('register') }}">Register</a>
-                                    @endif
-                                </div>
-                            </li>
+                <nav class="pill-nav me-auto">
+                    <a href="{{ route('katalog') }}"
+                        class="pill {{ request()->routeIs('katalog') ? 'active' : '' }}">Katalog</a>
+                    @auth
+                        @if (Auth::user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}"
+                                class="pill {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Dashboard</a>
+                            <a href="{{ route('admin.kategori.index') }}"
+                                class="pill {{ request()->routeIs('admin.kategori.*') ? 'active' : '' }}">Kategori</a>
+                            <a href="{{ route('admin.produk.index') }}"
+                                class="pill {{ request()->routeIs('admin.produk.*') ? 'active' : '' }}">Produk</a>
+                            <a href="{{ route('admin.pesanan.index') }}"
+                                class="pill {{ request()->routeIs('admin.pesanan.*') ? 'active' : '' }}">Pesanan</a>
                         @else
-                            @if (Auth::user()->role === 'admin')
-                                <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}">Dashboard</a>
-                                </li>
-                                <li class="nav-item"><a class="nav-link" href="{{ route('admin.kategori.index') }}">Kategori</a>
-                                </li>
-                                <li class="nav-item"><a class="nav-link" href="{{ route('admin.produk.index') }}">Produk</a>
-                                </li>
-                                <li class="nav-item"><a class="nav-link" href="{{ route('admin.pesanan.index') }}">Pesanan</a>
-                                </li>
-                            @else
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('keranjang.index') }}">
-                                        Keranjang
-                                        @if (count(session('keranjang', [])) > 0)
-                                            <span class="badge text-bg-primary">{{ count(session('keranjang')) }}</span>
-                                        @endif
-                                    </a>
-                                </li>
-                                <li class="nav-item"><a class="nav-link" href="{{ route('pesanan.index') }}">Pesanan Saya</a>
-                                </li>
-                            @endif
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button"
-                                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->name }}
+                            <a href="{{ route('pesanan.index') }}"
+                                class="pill {{ request()->routeIs('pesanan.*') ? 'active' : '' }}">Pesanan Saya</a>
+                        @endif
+                    @endauth
+                </nav>
+
+                <div class="d-flex align-items-center gap-2">
+                    @auth
+                        @if (Auth::user()->role !== 'admin')
+                            <a href="{{ route('keranjang.index') }}" class="pill">
+                                Keranjang <span class="bag-count">{{ count(session('keranjang', [])) }}</span>
+                            </a>
+                        @endif
+
+                        <div class="dropdown">
+                            <a class="pill dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                                aria-expanded="false">{{ Auth::user()->name }}</a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" href="{{ route('logout') }}"
+                                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                    {{ __('Logout') }}
                                 </a>
-
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
-                                                                     document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                        @csrf
-                                    </form>
-                                </div>
-                            </li>
-                        @endguest
-                    </ul>
+                                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                                    @csrf
+                                </form>
+                            </div>
+                        </div>
+                    @else
+                        <div class="dropdown">
+                            <a class="pill pill-icon" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                aria-label="Menu">&#8942;</a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                @if (Route::has('login'))
+                                    <a class="dropdown-item" href="{{ route('login') }}">Login</a>
+                                @endif
+                                @if (Route::has('register'))
+                                    <a class="dropdown-item" href="{{ route('register') }}">Register</a>
+                                @endif
+                            </div>
+                        </div>
+                    @endauth
                 </div>
             </div>
-        </nav>
+        </header>
 
         <main class="py-4">
             @yield('content')

@@ -8,17 +8,54 @@ use Illuminate\Http\Request;
 
 class KatalogController extends Controller
 {
+    // key => [label, harga minimal (termasuk), harga maksimal (tidak termasuk)]
+    private const RENTANG = [
+        'a' => ['Di bawah Rp 50 rb', null, 50000],
+        'b' => ['Rp 50 rb - 150 rb', 50000, 150000],
+        'c' => ['Rp 150 rb - 500 rb', 150000, 500000],
+        'd' => ['Di atas Rp 500 rb', 500000, null],
+    ];
+
     public function index(Request $request)
     {
-        $kategoris = Kategori::orderBy('nama')->get();
+        $kategoris = Kategori::withCount('produks')->orderBy('nama')->get();
 
-        $produks = Produk::with('kategori')
-            ->when($request->q, fn($query, $q) => $query->where('nama', 'like', "%{$q}%"))
-            ->when($request->kategori, fn($query, $k) => $query->where('kategori_id', $k))
-            ->orderBy('nama')
-            ->paginate(12)
-            ->withQueryString();
+        $rentangHarga = [];
+        foreach (self::RENTANG as $key => [$label, $min, $max]) {
+            $rentangHarga[] = [
+                'key' => $key,
+                'label' => $label,
+                'jumlah' => Produk::query()
+                    ->when($min !== null, fn($q) => $q->where('harga', '>=', $min))
+                    ->when($max !== null, fn($q) => $q->where('harga', '<', $max))
+                    ->count(),
+            ];
+        }
 
-        return view('katalog', compact('kategoris', 'produks'));
+        $query = Produk::with('kategori')
+            ->when($request->q, fn($q, $v) => $q->where('nama', 'like', "%{$v}%"))
+            ->when($request->kategori, fn($q, $v) => $q->where('kategori_id', $v))
+            ->when($request->stok, fn($q) => $q->where('stok', '>', 0));
+
+        if (isset(self::RENTANG[$request->harga])) {
+            [, $min, $max] = self::RENTANG[$request->harga];
+            if ($min !== null) {
+                $query->where('harga', '>=', $min);
+            }
+            if ($max !== null) {
+                $query->where('harga', '<', $max);
+            }
+        }
+
+        match ($request->urut) {
+            'termurah' => $query->orderBy('harga'),
+            'termahal' => $query->orderByDesc('harga'),
+            'terbaru' => $query->latest(),
+            default => $query->orderBy('nama'),
+        };
+
+        $produks = $query->paginate(12)->withQueryString();
+
+        return view('katalog', compact('kategoris', 'rentangHarga', 'produks'));
     }
 }

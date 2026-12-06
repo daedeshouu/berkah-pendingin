@@ -2,8 +2,12 @@
 
 @section('content')
     <div class="container">
-        <h3 class="mb-3">Edit Kategori</h3>
-        <form action="{{ route('admin.kategori.update', $kategori) }}" method="POST">
+        <section class="page-head">
+            <div class="shop-crumb">Admin / Kategori / Edit</div>
+            <h1 class="page-title">Edit Kategori</h1>
+        </section>
+
+        <form action="{{ route('admin.kategori.update', $kategori) }}" method="POST" class="panel form-panel">
             @csrf
             @method('PUT')
             @include('admin.kategori._form')

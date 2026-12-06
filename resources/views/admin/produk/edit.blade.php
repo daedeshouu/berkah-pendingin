@@ -2,8 +2,13 @@
 
 @section('content')
     <div class="container">
-        <h3 class="mb-3">Edit Produk</h3>
-        <form action="{{ route('admin.produk.update', $produk) }}" method="POST" enctype="multipart/form-data">
+        <section class="page-head">
+            <div class="shop-crumb">Admin / Produk / Edit</div>
+            <h1 class="page-title">Edit Produk</h1>
+        </section>
+
+        <form action="{{ route('admin.produk.update', $produk) }}" method="POST" enctype="multipart/form-data"
+            class="panel form-panel">
             @csrf
             @method('PUT')
             @include('admin.produk._form')
