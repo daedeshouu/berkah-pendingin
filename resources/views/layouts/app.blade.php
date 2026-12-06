@@ -55,14 +55,24 @@
                             </li>
                         @else
                             @if (Auth::user()->role === 'admin')
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('admin.dashboard') }}">Dashboard</a>
+                                <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}">Dashboard</a>
                                 </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('admin.kategori.index') }}">Kategori</a>
+                                <li class="nav-item"><a class="nav-link" href="{{ route('admin.kategori.index') }}">Kategori</a>
                                 </li>
+                                <li class="nav-item"><a class="nav-link" href="{{ route('admin.produk.index') }}">Produk</a>
+                                </li>
+                                <li class="nav-item"><a class="nav-link" href="{{ route('admin.pesanan.index') }}">Pesanan</a>
+                                </li>
+                            @else
                                 <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('admin.produk.index') }}">Produk</a>
+                                    <a class="nav-link" href="{{ route('keranjang.index') }}">
+                                        Keranjang
+                                        @if (count(session('keranjang', [])) > 0)
+                                            <span class="badge text-bg-primary">{{ count(session('keranjang')) }}</span>
+                                        @endif
+                                    </a>
+                                </li>
+                                <li class="nav-item"><a class="nav-link" href="{{ route('pesanan.index') }}">Pesanan Saya</a>
                                 </li>
                             @endif
                             <li class="nav-item dropdown">
@@ -73,7 +83,7 @@
 
                                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                                     <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
-                                                                 document.getElementById('logout-form').submit();">
+                                                                     document.getElementById('logout-form').submit();">
                                         {{ __('Logout') }}
                                     </a>
 
